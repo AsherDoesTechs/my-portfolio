@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useSound } from "@pipiu/next";
+import { Network } from "lucide-react";
 import {
   SiPhp,
   SiMysql,
@@ -19,6 +21,8 @@ import {
 } from "react-icons/si";
 import { TbBrandReactNative } from "react-icons/tb";
 import { IconType } from "react-icons";
+import ProjectModal from "../ui/ProjectModal";
+import ArchitectureExplorer from "../ui/ArchitectureExplorer";
 
 const iconMap: Record<string, { icon: IconType; color: string }> = {
   php: { icon: SiPhp, color: "#777BB4" },
@@ -39,6 +43,9 @@ const iconMap: Record<string, { icon: IconType; color: string }> = {
 
 export default function FeaturedProjects() {
   const isPublic = true;
+  const { play } = useSound("click");
+
+  const [isArchitectureOpen, setIsArchitectureOpen] = useState(false);
 
   const projects = [
     {
@@ -58,7 +65,7 @@ export default function FeaturedProjects() {
       comingSoon: false,
       description:
         "Full-stack Inventory System for real-time tracking and detailed analytics in fast-paced environments.",
-      tech: "Java • JavaFX",
+      tech: "Java • JavaFX • SQLite",
       icons: ["openjdk", "oracle"],
       link: "https://www.linkedin.com/posts/asher-basco_inventory-system-management-for-stocks-specially-activity-7389631159699349504-2HSt?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEZNFwQBI4uR7Lc5MB7W0feYqZjblliALL8",
       img: "/img/projects/Inventory.png",
@@ -102,10 +109,12 @@ export default function FeaturedProjects() {
     },
   ];
 
-  const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
+  const [selectedProject, setSelectedProject] = useState<
+    (typeof projects)[number] | null
+  >(null);
 
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-24">
+    <section id="work" className="max-w-7xl mx-auto px-6 mb-24">
       <h2 className="text-3xl font-bold mb-10 text-black">
         Developed Projects
       </h2>
@@ -122,6 +131,8 @@ export default function FeaturedProjects() {
             const desc = project.description;
             const isArray = Array.isArray(desc);
             const isComingSoon = project.comingSoon;
+            const isJavaFX =
+              project.title === "JavaFX Desktop Inventory System";
 
             const renderDescription = () => {
               if (isArray) return desc.slice(0, 2).join(", ") + "...";
@@ -163,26 +174,51 @@ export default function FeaturedProjects() {
                   {renderDescription()}
                 </div>
 
-                <div className="mt-6 flex items-center justify-between">
-                  <a
-                    href={!isComingSoon ? project.link : undefined}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      if (isComingSoon) e.preventDefault();
-                    }}
-                    className={`text-sm font-bold px-6 py-2.5 rounded-lg transition shadow-sm ${
-                      isComingSoon
-                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                        : "text-white bg-black hover:bg-gray-800"
-                    }`}
-                  >
-                    {isComingSoon ? "Coming Soon" : "View Project"}
-                  </a>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isComingSoon ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        className="text-sm font-bold px-6 py-2.5 rounded-lg transition shadow-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      >
+                        Details
+                      </button>
+                    ) : (
+                      <>
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => {
+                            void play(undefined, event.nativeEvent);
+                          }}
+                          className="text-sm font-bold px-5 py-2.5 rounded-lg transition shadow-sm text-white bg-black hover:bg-gray-800"
+                        >
+                          View Project
+                        </a>
+
+                        {isJavaFX && (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              void play(undefined, event.nativeEvent);
+                              setIsArchitectureOpen(true);
+                            }}
+                            className="inline-flex items-center gap-2 text-sm font-bold px-4 py-2.5 rounded-lg transition border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 hover:border-violet-300"
+                          >
+                            <Network size={16} />
+                            Explore Architecture
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
 
                   <div className="flex -space-x-2">
                     {project.icons.map((slug, i) => {
                       const iconData = iconMap[slug];
+
                       return (
                         <div
                           key={i}
@@ -204,6 +240,17 @@ export default function FeaturedProjects() {
           })}
         </div>
       )}
+
+      <ProjectModal
+        open={selectedProject !== null}
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
+
+      <ArchitectureExplorer
+        open={isArchitectureOpen}
+        onClose={() => setIsArchitectureOpen(false)}
+      />
     </section>
   );
 }

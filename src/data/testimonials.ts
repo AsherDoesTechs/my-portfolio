@@ -20,4 +20,18 @@ export const testimonials = [
     message:
       "Reliable, detail-oriented, and eager to improve. Asher exceeded expectations.",
   },
+  {
+    name: "Sarah Chen",
+    role: "Product Owner",
+    company: "Tech Startup",
+    message:
+      "Asher took feedback quickly and shipped a clean, working solution. Communication was clear from start to finish.",
+  },
+  {
+    name: "David Ortiz",
+    role: "IT Manager",
+    company: "Local Business",
+    message:
+      "He diagnosed the issue fast and delivered a simple system our team could actually use. Great listener.",
+  },
 ];

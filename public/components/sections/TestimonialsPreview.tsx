@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSound } from "@pipiu/next";
 import TestimonialCard from "../../../src/app/testimonial/TestimonialCard";
 import { testimonials } from "@/data/testimonials";
 import TestimonialModal from "../ui/TestimonialModal";
@@ -11,6 +12,9 @@ export default function TestimonialsPreview() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isChanging, setIsChanging] = useState(false);
+
+  const { play: playOpen } = useSound("open");
+  const { play: playClose } = useSound("close");
 
   /*
    * Automatically change testimonials every 5 seconds.
@@ -23,7 +27,6 @@ export default function TestimonialsPreview() {
     const interval = window.setInterval(() => {
       setIsChanging(true);
 
-      // Start exit animation
       window.setTimeout(() => {
         setCurrentIndex(
           (previousIndex) => (previousIndex + 1) % testimonials.length,
@@ -40,14 +43,6 @@ export default function TestimonialsPreview() {
 
   /*
    * Display two testimonials at a time.
-   *
-   * Example:
-   *
-   * Person 1 + Person 2
-   *       ↓
-   * Person 2 + Person 3
-   *       ↓
-   * Person 3 + Person 4
    */
   const visibleTestimonials =
     testimonials.length <= 2
@@ -60,7 +55,8 @@ export default function TestimonialsPreview() {
   /*
    * Open modal.
    */
-  const openModal = () => {
+  const openModal = (event: React.MouseEvent<HTMLButtonElement>) => {
+    void playOpen(undefined, event.nativeEvent);
     setIsModalOpen(true);
   };
 
@@ -68,11 +64,12 @@ export default function TestimonialsPreview() {
    * Close modal.
    */
   const closeModal = () => {
+    void playClose();
     setIsModalOpen(false);
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-24">
+    <section id="testimonials" className="max-w-7xl mx-auto px-6 mb-24">
       {/* Header */}
 
       <div className="flex justify-between items-end mb-10">
