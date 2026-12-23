@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react"; // npm install lucide-react if you haven't
+import { ShieldAlert } from "lucide-react";
+import { useSound } from "@pipiu/next";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { play } = useSound("open");
 
   return (
     <footer className="bg-white border-t py-10 text-center">
@@ -19,6 +21,9 @@ export default function Footer() {
 
           <Link
             href="/terms"
+            onClick={(event) => {
+              void play(undefined, event.nativeEvent);
+            }}
             className="text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors underline underline-offset-4"
           >
             Terms & Licensing

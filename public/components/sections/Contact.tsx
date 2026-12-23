@@ -1,11 +1,14 @@
 "use client";
 
+import { useSound } from "@pipiu/next";
 import { FaLinkedin, FaGithub, FaEnvelope } from "react-icons/fa";
 import { SiUpwork } from "react-icons/si";
 
 export default function Contact() {
+  const { play } = useSound("click");
+
   return (
-    <section className="max-w-3xl mx-auto px-6 mb-24 relative">
+    <section id="contact" className="max-w-3xl mx-auto px-6 mb-24 relative">
       {/* Soft background shape */}
       <div className="absolute -top-20 -left-10 w-72 h-72 bg-purple-200 opacity-20 rounded-full blur-3xl -z-10"></div>
 
@@ -21,6 +24,9 @@ export default function Contact() {
             href="https://www.linkedin.com/in/asher-basco-370bb828a/"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(event) => {
+              void play(undefined, event.nativeEvent);
+            }}
             className="border rounded-lg p-5 flex flex-col items-center gap-2 hover:bg-black hover:text-white transition transform hover:scale-105"
           >
             <FaLinkedin size={28} />
@@ -34,6 +40,9 @@ export default function Contact() {
             href="https://www.upwork.com/freelancers/~010189161a74fdfe22"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(event) => {
+              void play(undefined, event.nativeEvent);
+            }}
             className="border rounded-lg p-5 flex flex-col items-center gap-2 hover:bg-black hover:text-white transition transform hover:scale-105"
           >
             <SiUpwork size={28} />
@@ -47,6 +56,9 @@ export default function Contact() {
             href="https://github.com/AsherDoesTechs"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(event) => {
+              void play(undefined, event.nativeEvent);
+            }}
             className="border rounded-lg p-5 flex flex-col items-center gap-2 hover:bg-black hover:text-white transition transform hover:scale-105"
           >
             <FaGithub size={28} />
@@ -58,6 +70,9 @@ export default function Contact() {
 
           <a
             href="mailto:Asherbasco93@gmail.com"
+            onClick={(event) => {
+              void play(undefined, event.nativeEvent);
+            }}
             className="border rounded-lg p-5 flex flex-col items-center gap-2 hover:bg-black hover:text-white transition transform hover:scale-105"
           >
             <FaEnvelope size={28} />

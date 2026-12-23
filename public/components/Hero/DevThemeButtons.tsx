@@ -1,10 +1,14 @@
 "use client";
 
+import { useSound } from "@pipiu/next";
+
 interface DevThemeButtonsProps {
   themes: string[];
 }
 
 export default function DevThemeButtons({ themes }: DevThemeButtonsProps) {
+  const { play } = useSound("select");
+
   if (process.env.NODE_ENV !== "development") return null;
 
   return (
@@ -12,7 +16,8 @@ export default function DevThemeButtons({ themes }: DevThemeButtonsProps) {
       {themes.map((t) => (
         <button
           key={t}
-          onClick={() => {
+          onClick={(event) => {
+            void play(undefined, event.nativeEvent);
             localStorage.setItem("event-theme", t);
             window.location.reload();
           }}
@@ -24,7 +29,8 @@ export default function DevThemeButtons({ themes }: DevThemeButtonsProps) {
 
       {/* Birthday test button */}
       <button
-        onClick={() => {
+        onClick={(event) => {
+          void play(undefined, event.nativeEvent);
           localStorage.setItem("birthday-test-mode", "true");
           window.location.reload();
         }}
