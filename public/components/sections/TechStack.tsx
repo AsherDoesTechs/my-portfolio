@@ -1,6 +1,6 @@
 export default function TechStack() {
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-24">
+    <section id="skills" className="max-w-7xl mx-auto px-6 mb-24">
       <div className="mb-12">
         <h2 className="text-3xl font-bold mb-4">Tech Stack</h2>
         <p className="text-gray-600 max-w-xl">

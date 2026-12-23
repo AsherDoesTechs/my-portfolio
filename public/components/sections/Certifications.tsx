@@ -8,6 +8,7 @@ import {
   HiOutlineClipboardDocument,
 } from "react-icons/hi2";
 import { SiDatacamp, SiOpenai, SiDatabricks } from "react-icons/si";
+import { useSound } from "@pipiu/next";
 
 import type { IconType } from "react-icons";
 
@@ -27,6 +28,9 @@ type Certification = {
 
 export default function Certifications() {
   const [copied, setCopied] = useState(false);
+
+  const { play: playClick } = useSound("click");
+  const { play: playOpen } = useSound("open");
 
   const certifications: Certification[] = [
     {
@@ -73,6 +77,8 @@ export default function Certifications() {
   ];
 
   const copyToClipboard = (text: string) => {
+    void playClick();
+
     navigator.clipboard.writeText(text);
     setCopied(true);
 
@@ -82,7 +88,7 @@ export default function Certifications() {
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-24">
+    <section id="certifications" className="max-w-7xl mx-auto px-6 mb-24">
       {/* Section Header */}
       <div className="flex items-center justify-center gap-3 mb-10">
         <HiCheckBadge className="w-8 h-8 text-blue-600" />
@@ -178,6 +184,7 @@ export default function Certifications() {
 
                       {/* Copy Button */}
                       <button
+                        type="button"
                         onClick={() => copyToClipboard(cert.uli!)}
                         className="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer"
                         title="Copy to clipboard"
@@ -205,12 +212,14 @@ export default function Certifications() {
                     href={cert.link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(event) => {
+                      void playOpen(undefined, event.nativeEvent);
+                    }}
                     className="w-full inline-flex justify-center items-center text-sm font-bold text-white bg-black px-4 py-3 rounded-xl hover:bg-gray-800 transition-all shadow-sm group-hover:shadow"
                   >
                     View Certificate
                   </a>
                 ) : cert.pending ? (
-                  /* PHILNITS Certificate Placeholder */
                   <div className="w-full p-4 rounded-xl bg-amber-50 border border-amber-100">
                     <div className="flex items-center justify-center gap-2">
                       <span className="flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-bold">

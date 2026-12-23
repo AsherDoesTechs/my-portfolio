@@ -12,6 +12,7 @@
 
 import Hero from "../../public/components/sections/Hero";
 import InfoCards from "../../public/components/sections/InfoCards";
+import Services from "../../public/components/sections/Services";
 import FeaturedProjects from "../../public/components/sections/DevelopedProjects";
 import Journey from "../../public/components/sections/Journey";
 import TechStacks from "../../public/components/sections/TechStack";
@@ -23,10 +24,11 @@ import Footer from "../../public/components/sections/Footer";
 
 export default function HomePage() {
   return (
-    <main className="bg-gray-50 text-black">
+    <main id="main" className="bg-gray-50 text-black">
       {/* Soft off-white background */}
       <Hero />
       <InfoCards />
+      <Services />
       <FeaturedProjects />
       <Journey />
       <TechStacks />

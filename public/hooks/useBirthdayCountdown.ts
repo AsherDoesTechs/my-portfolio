@@ -15,7 +15,9 @@ export function useBirthdayCountdown(theme: string, testMode = false) {
       return;
     }
 
-    let interval: ReturnType<typeof setInterval>;
+    const intervalRef: { current: ReturnType<typeof setInterval> | null } = {
+      current: null,
+    };
     let fakeNow = new Date();
 
     if (testMode) {
@@ -33,7 +35,10 @@ export function useBirthdayCountdown(theme: string, testMode = false) {
         setCountdown(null);
         setIsBirthday(now >= birthday);
         setVisible(false);
-        clearInterval(interval);
+        if (intervalRef.current !== null) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
         return;
       }
 
@@ -53,9 +58,14 @@ export function useBirthdayCountdown(theme: string, testMode = false) {
     };
 
     updateCountdown();
-    interval = setInterval(updateCountdown, 1000);
+    intervalRef.current = setInterval(updateCountdown, 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      if (intervalRef.current !== null) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
   }, [theme, testMode]);
 
   return { countdown, isBirthday, visible };

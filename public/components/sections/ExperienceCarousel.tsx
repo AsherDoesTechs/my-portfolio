@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useSound } from "@pipiu/next";
 import styles from "./ExperienceCarousel.module.css";
 
 interface Experience {
@@ -49,6 +50,13 @@ const experiences: Experience[] = [
 export default function ExperienceCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const { play: playSwipe } = useSound("swipe");
+  const { play: playOpen } = useSound("open");
+  const { play: playClose } = useSound("close");
 
   const totalExperiences = experiences.length;
 
@@ -56,15 +64,26 @@ export default function ExperienceCarousel() {
    * Get the correct index while allowing
    * the carousel to loop infinitely.
    */
-  const getIndex = (index: number) => {
-    return (index + totalExperiences) % totalExperiences;
-  };
+  const getIndex = useCallback(
+    (index: number) => (index + totalExperiences) % totalExperiences,
+    [totalExperiences],
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPrefersReducedMotion(mediaQuery.matches);
+
+    update();
+    mediaQuery.addEventListener("change", update);
+
+    return () => mediaQuery.removeEventListener("change", update);
+  }, []);
 
   /*
    * Automatically move the carousel.
    */
   useEffect(() => {
-    if (totalExperiences <= 1 || isFullscreen) {
+    if (totalExperiences <= 1 || isFullscreen || prefersReducedMotion) {
       return;
     }
 
@@ -73,46 +92,88 @@ export default function ExperienceCarousel() {
     }, 5000);
 
     return () => window.clearInterval(interval);
-  }, [totalExperiences, isFullscreen]);
+  }, [totalExperiences, isFullscreen, prefersReducedMotion, getIndex]);
 
   /*
    * Move carousel to the previous item.
    */
-  const goToPrevious = () => {
+  const goToPrevious = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    if (event) {
+      void playSwipe(undefined, event.nativeEvent);
+    } else {
+      void playSwipe();
+    }
+
     setCurrentIndex((previousIndex) => getIndex(previousIndex - 1));
   };
 
   /*
    * Move carousel to the next item.
    */
-  const goToNext = () => {
+  const goToNext = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    if (event) {
+      void playSwipe(undefined, event.nativeEvent);
+    } else {
+      void playSwipe();
+    }
+
     setCurrentIndex((previousIndex) => getIndex(previousIndex + 1));
   };
 
   /*
    * Clicking a side image moves it into the center.
    */
-  const goToSlide = (index: number) => {
+  const goToSlide = (
+    index: number,
+    event?: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    if (event) {
+      void playSwipe(undefined, event.nativeEvent);
+    } else {
+      void playSwipe();
+    }
+
     setCurrentIndex(index);
+  };
+
+  /*
+   * Open fullscreen.
+   */
+  const openFullscreen = (event?: React.SyntheticEvent) => {
+    if (event) {
+      void playOpen(undefined, event.nativeEvent);
+    } else {
+      void playOpen();
+    }
+
+    setIsFullscreen(true);
+  };
+
+  /*
+   * Close fullscreen.
+   */
+  const closeFullscreen = () => {
+    if (!isFullscreen) return;
+
+    void playClose();
+    setIsFullscreen(false);
   };
 
   /*
    * Keyboard support for fullscreen.
    */
   useEffect(() => {
+    if (isFullscreen) {
+      return;
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsFullscreen(false);
+      if (event.key === "ArrowLeft") {
+        setCurrentIndex((previousIndex) => getIndex(previousIndex - 1));
       }
 
-      if (!isFullscreen) {
-        if (event.key === "ArrowLeft") {
-          goToPrevious();
-        }
-
-        if (event.key === "ArrowRight") {
-          goToNext();
-        }
+      if (event.key === "ArrowRight") {
+        setCurrentIndex((previousIndex) => getIndex(previousIndex + 1));
       }
     };
 
@@ -121,7 +182,58 @@ export default function ExperienceCarousel() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  });
+  }, [isFullscreen, getIndex]);
+
+  /*
+   * Focus trap and focus restore for the fullscreen dialog.
+   */
+  useEffect(() => {
+    if (!isFullscreen) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsFullscreen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [isFullscreen]);
 
   /*
    * Current center experience.
@@ -159,9 +271,7 @@ export default function ExperienceCarousel() {
     <>
       <section className={styles.experienceSection} id="experience">
         <div className={styles.experienceContainer}>
-          {/* ================================
-              HEADER
-          ================================= */}
+          {/* HEADER */}
 
           <div className={styles.experienceHeader}>
             <span className={styles.experienceLabel}>EXPERIENCE</span>
@@ -178,13 +288,9 @@ export default function ExperienceCarousel() {
             </p>
           </div>
 
-          {/* ================================
-              CAROUSEL
-          ================================= */}
+          {/* CAROUSEL */}
 
           <div className={styles.carouselWrapper}>
-            {/* Previous */}
-
             {totalExperiences > 1 && (
               <button
                 type="button"
@@ -196,16 +302,14 @@ export default function ExperienceCarousel() {
               </button>
             )}
 
-            {/* Carousel Track */}
-
             <div className={styles.carouselTrack}>
               {visibleExperiences.map(({ experience, position }) => (
                 <article
                   key={`${experience.id}-${position}`}
                   className={`${styles.experienceCard} ${styles[position]}`}
-                  onClick={() => {
+                  onClick={(event) => {
                     if (position === "center") {
-                      setIsFullscreen(true);
+                      openFullscreen(event);
                     } else {
                       const clickedIndex = experiences.findIndex(
                         (item) => item.id === experience.id,
@@ -221,7 +325,7 @@ export default function ExperienceCarousel() {
                       event.preventDefault();
 
                       if (position === "center") {
-                        setIsFullscreen(true);
+                        openFullscreen();
                       } else {
                         const clickedIndex = experiences.findIndex(
                           (item) => item.id === experience.id,
@@ -237,8 +341,6 @@ export default function ExperienceCarousel() {
                       : `Move ${experience.title} to center`
                   }
                 >
-                  {/* Image */}
-
                   <div className={styles.imageWrapper}>
                     <Image
                       src={experience.image}
@@ -246,10 +348,7 @@ export default function ExperienceCarousel() {
                       fill
                       sizes="(max-width: 700px) 85vw, 650px"
                       className={styles.experienceImage}
-                      priority={position === "center"}
                     />
-
-                    {/* Center Image Overlay */}
 
                     {position === "center" && (
                       <div className={styles.imageHint}>
@@ -258,8 +357,6 @@ export default function ExperienceCarousel() {
                       </div>
                     )}
                   </div>
-
-                  {/* Content */}
 
                   <div className={styles.cardContent}>
                     <div className={styles.cardMeta}>
@@ -278,8 +375,6 @@ export default function ExperienceCarousel() {
               ))}
             </div>
 
-            {/* Next */}
-
             {totalExperiences > 1 && (
               <button
                 type="button"
@@ -292,9 +387,7 @@ export default function ExperienceCarousel() {
             )}
           </div>
 
-          {/* ================================
-              INDICATORS
-          ================================= */}
+          {/* INDICATORS */}
 
           {totalExperiences > 1 && (
             <div className={styles.indicators}>
@@ -305,7 +398,7 @@ export default function ExperienceCarousel() {
                   className={`${styles.indicator} ${
                     index === currentIndex ? styles.active : ""
                   }`}
-                  onClick={() => goToSlide(index)}
+                  onClick={(event) => goToSlide(index, event)}
                   aria-label={`Show ${experience.title}`}
                   aria-current={index === currentIndex ? "true" : undefined}
                 />
@@ -313,9 +406,7 @@ export default function ExperienceCarousel() {
             </div>
           )}
 
-          {/* ================================
-              HELPER TEXT
-          ================================= */}
+          {/* HELPER TEXT */}
 
           {totalExperiences > 1 && (
             <div className={styles.carouselHint}>
@@ -327,30 +418,26 @@ export default function ExperienceCarousel() {
         </div>
       </section>
 
-      {/* ================================
-          FULLSCREEN IMAGE
-      ================================= */}
+      {/* FULLSCREEN IMAGE */}
 
       {isFullscreen && (
         <div
+          ref={dialogRef}
           className={styles.fullscreenOverlay}
-          onClick={() => setIsFullscreen(false)}
+          onClick={closeFullscreen}
           role="dialog"
           aria-modal="true"
           aria-label={currentExperience.title}
         >
-          {/* Close */}
-
           <button
+            ref={closeButtonRef}
             type="button"
             className={styles.closeButton}
-            onClick={() => setIsFullscreen(false)}
+            onClick={closeFullscreen}
             aria-label="Close fullscreen image"
           >
             ×
           </button>
-
-          {/* Fullscreen Image */}
 
           <div
             className={styles.fullscreenImageWrapper}
@@ -365,8 +452,6 @@ export default function ExperienceCarousel() {
               priority
             />
           </div>
-
-          {/* Fullscreen Caption */}
 
           <div className={styles.fullscreenCaption}>
             <h3>{currentExperience.title}</h3>

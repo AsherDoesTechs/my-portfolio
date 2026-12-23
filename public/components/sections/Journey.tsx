@@ -12,7 +12,7 @@ export default function Journey() {
   ];
 
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-24">
+    <section id="journey" className="max-w-7xl mx-auto px-6 mb-24">
       <h2 className="text-2xl font-bold mb-8 text-center">My Journey</h2>
 
       {/* Mobile: Vertical Timeline */}
