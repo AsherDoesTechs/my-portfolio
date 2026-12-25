@@ -20,7 +20,7 @@ import {
   SiVite,
 } from "react-icons/si";
 import { TbBrandReactNative } from "react-icons/tb";
-import { IconType } from "react-icons";
+import type { IconType } from "react-icons";
 
 import ProjectModal from "../ui/ProjectModal";
 import ArchitectureExplorer from "../ui/ArchitectureExplorer";
@@ -42,99 +42,104 @@ const iconMap: Record<string, { icon: IconType; color: string }> = {
   reactnative: { icon: TbBrandReactNative, color: "#61DAFB" },
 };
 
+const projects = [
+  {
+    title: "SanRoom: Schedule Management System",
+    status: "",
+    comingSoon: true,
+    description:
+      "A smart, role-based schedule and room management platform for schools and organizations with automated notifications.",
+    tech: "PHP • HTML • JavaScript • CSS",
+    icons: ["php", "html5", "javascript", "css3"],
+    link: "https://yourportfolio.com/sanroom",
+    img: "/img/projects/SanRoom.png",
+  },
+  {
+    title: "JavaFX Desktop Inventory System",
+    status: "",
+    comingSoon: false,
+    description:
+      "Full-stack Inventory System for real-time tracking and detailed analytics in fast-paced environments.",
+    tech: "Java • JavaFX • SQLite",
+    icons: ["openjdk", "oracle"],
+    link: "https://www.linkedin.com/posts/asher-basco_inventory-system-management-for-stocks-specially-activity-7389631159699349504-2HSt?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEZNFwQBI4uR7Lc5MB7W0feYqZjblliALL8",
+    img: "/img/projects/Inventory.png",
+  },
+  {
+    title: "Dev-Linked",
+    status: "",
+    comingSoon: true,
+    description:
+      "A next-gen social space for developers to share logs, code snippets, and collaborate with secure authentication.",
+    tech: "Next.js • TypeScript • Tailwind • Auth0",
+    icons: ["nextdotjs", "typescript", "tailwindcss", "auth0"],
+    link: "#",
+    img: "/img/projects/Dev_Linked.png",
+  },
+  {
+    title: "FreshFlow",
+    status: "",
+    comingSoon: true,
+    description:
+      "Optimizing workflow and resource management for modern teams with real-time updates.",
+    tech: "React Native • TypeScript • Tailwind",
+    icons: ["reactnative", "typescript", "tailwindcss"],
+    link: "#",
+    img: "/img/projects/FreshFlow_UI.png",
+  },
+  {
+    title: "Midnight Cafe",
+    status: "",
+    comingSoon: true,
+    description: [
+      "Interactive booking experience",
+      "Magic Link security",
+      "PDF report generation",
+      "Modern UI with Vite performance",
+    ],
+    tech: "React • Vite • TypeScript • Tailwind",
+    icons: ["react", "vite", "typescript", "tailwindcss"],
+    link: "https://midnight-cafe-nu.vercel.app",
+    img: "/img/projects/CafeWebsite.png",
+  },
+];
+
+type Project = (typeof projects)[number];
+
 export default function FeaturedProjects() {
   const isPublic = true;
   const { play } = useSound("click");
 
   const [isArchitectureOpen, setIsArchitectureOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const [selectedProject, setSelectedProject] = useState<
-    (typeof projects)[number] | null
-  >(null);
-
-  // Project data
-  const projects = [
-    {
-      title: "SanRoom: Schedule Management System",
-      status: "",
-      comingSoon: true,
-      description:
-        "A smart, role-based schedule and room management platform for schools and organizations with automated notifications.",
-      tech: "PHP • HTML • JavaScript • CSS",
-      icons: ["php", "html5", "javascript", "css3"],
-      link: "https://yourportfolio.com/sanroom",
-      img: "/img/projects/SanRoom.png",
-    },
-    {
-      title: "JavaFX Desktop Inventory System",
-      status: "",
-      comingSoon: false,
-      description:
-        "Full-stack Inventory System for real-time tracking and detailed analytics in fast-paced environments.",
-      tech: "Java • JavaFX • SQLite",
-      icons: ["openjdk", "oracle"],
-      link: "https://www.linkedin.com/posts/asher-basco_inventory-system-management-for-stocks-specially-activity-7389631159699349504-2HSt?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEZNFwQBI4uR7Lc5MB7W0feYqZjblliALL8",
-      img: "/img/projects/Inventory.png",
-    },
-    {
-      title: "Dev-Linked",
-      status: "",
-      comingSoon: true,
-      description:
-        "A next-gen social space for developers to share logs, code snippets, and collaborate with secure authentication.",
-      tech: "Next.js • TypeScript • Tailwind • Auth0",
-      icons: ["nextdotjs", "typescript", "tailwindcss", "auth0"],
-      link: "#",
-      img: "/img/projects/Dev_Linked.png",
-    },
-    {
-      title: "FreshFlow",
-      status: "",
-      comingSoon: true,
-      description:
-        "Optimizing workflow and resource management for modern teams with real-time updates.",
-      tech: "React Native • TypeScript • Tailwind",
-      icons: ["reactnative", "typescript", "tailwindcss"],
-      link: "#",
-      img: "/img/projects/FreshFlow_UI.png",
-    },
-    {
-      title: "Midnight Cafe",
-      status: "",
-      comingSoon: true,
-      description: [
-        "Interactive booking experience",
-        "Magic Link security",
-        "PDF report generation",
-        "Modern UI with Vite performance",
-      ],
-      tech: "React • Vite • TypeScript • Tailwind",
-      icons: ["react", "vite", "typescript", "tailwindcss"],
-      link: "https://midnight-cafe-nu.vercel.app",
-      img: "/img/projects/CafeWebsite.png",
-    },
-  ];
-
-  // Shared Pipiu click sound handler
-  const handleClickSound = (event: React.MouseEvent<HTMLElement>) => {
-    void play(undefined, event.nativeEvent);
+  // Centralized Pipiu click sound.
+  const playClickSound = () => {
+    play();
   };
 
-  // Open project details
-  const handleOpenDetails = (
-    event: React.MouseEvent<HTMLButtonElement>,
-    project: (typeof projects)[number],
-  ) => {
-    handleClickSound(event);
+  // Open project details.
+  const handleOpenDetails = (project: Project) => {
+    playClickSound();
     setSelectedProject(project);
   };
 
-  // Open architecture explorer
-  const handleOpenArchitecture = (
-    event: React.MouseEvent<HTMLButtonElement>,
-  ) => {
-    handleClickSound(event);
+  // Open architecture explorer.
+  const handleOpenArchitecture = () => {
+    playClickSound();
     setIsArchitectureOpen(true);
+  };
+
+  // Close project details.
+  const handleCloseDetails = () => {
+    playClickSound();
+    setSelectedProject(null);
+  };
+
+  // Close architecture explorer.
+  const handleCloseArchitecture = () => {
+    playClickSound();
+    setIsArchitectureOpen(false);
   };
 
   const renderDescription = (description: string | string[]): string => {
@@ -207,8 +212,8 @@ export default function FeaturedProjects() {
                     {isComingSoon ? (
                       <button
                         type="button"
-                        onClick={(event) => handleOpenDetails(event, project)}
-                        className="rounded-lg bg-gray-100 px-6 py-2.5 text-sm font-bold cursor-pointer text-gray-700 shadow-sm transition-all duration-200 hover:bg-gray-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                        onClick={() => handleOpenDetails(project)}
+                        className="cursor-pointer rounded-lg bg-gray-100 px-6 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition-all duration-200 hover:bg-gray-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                       >
                         Details
                       </button>
@@ -218,7 +223,7 @@ export default function FeaturedProjects() {
                           href={project.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={handleClickSound}
+                          onClick={playClickSound}
                           className="rounded-lg bg-black px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-gray-800 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                         >
                           View Project
@@ -228,7 +233,7 @@ export default function FeaturedProjects() {
                           <button
                             type="button"
                             onClick={handleOpenArchitecture}
-                            className="inline-flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-bold cursor-pointer text-violet-700 transition-all duration-200 hover:border-violet-300 hover:bg-violet-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-bold text-violet-700 transition-all duration-200 hover:border-violet-300 hover:bg-violet-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
                           >
                             <Network size={16} />
                             Explore Architecture
@@ -272,13 +277,13 @@ export default function FeaturedProjects() {
       <ProjectModal
         open={selectedProject !== null}
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={handleCloseDetails}
       />
 
       {/* Architecture Explorer Modal */}
       <ArchitectureExplorer
         open={isArchitectureOpen}
-        onClose={() => setIsArchitectureOpen(false)}
+        onClose={handleCloseArchitecture}
       />
     </section>
   );

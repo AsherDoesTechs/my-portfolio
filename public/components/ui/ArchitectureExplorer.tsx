@@ -365,7 +365,7 @@ export default function ArchitectureExplorer({
   const [selectedNode, setSelectedNode] = useState("inside-controller");
   const [activeTab, setActiveTab] = useState<ArchitectureTab>("architecture");
 
-  const { play } = useSound("click");
+  const { play } = useSound("close");
 
   const playClick = (event?: React.MouseEvent<HTMLElement>) => {
     if (event) {
@@ -486,7 +486,7 @@ export default function ArchitectureExplorer({
             type="button"
             onClick={handleClose}
             aria-label="Close architecture explorer"
-            className="shrink-0 rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            className="shrink-0 rounded-lg border border-gray-200 p-2 text-gray-500 transition cursor-pointer hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             <X size={19} />
           </button>
@@ -1214,7 +1214,7 @@ export default function ArchitectureExplorer({
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            className="rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition cursor-pointer hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
           >
             Close Explorer
           </button>

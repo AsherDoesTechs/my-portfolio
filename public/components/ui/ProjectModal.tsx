@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { X, ArrowUpRight } from "lucide-react";
+import { useSound } from "@pipiu/next";
 
 interface ProjectModalProps {
   open: boolean;
@@ -20,6 +21,8 @@ export default function ProjectModal({
   onClose,
   project,
 }: ProjectModalProps) {
+  const { play } = useSound("click");
+
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -103,12 +106,14 @@ export default function ProjectModal({
             >
               {project.title}
             </h2>
+
             {project.comingSoon && (
               <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
                 Coming Soon
               </span>
             )}
           </div>
+
           <button
             ref={closeButtonRef}
             type="button"
@@ -157,10 +162,17 @@ export default function ProjectModal({
           )}
 
           <a
-            href="mailto:Asherbasco93@gmail.com?subject=Let%20us%20talk%20about%20a%20project"
-            className="block w-full rounded-lg border border-gray-200 px-4 py-3 text-center text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50"
+            href={`mailto:Asherbasco93@gmail.com?subject=${encodeURIComponent(
+              `Inquiry About ${project.title}`,
+            )}`}
+            onClick={() => play()}
+            className="group flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-3 text-center text-sm font-semibold text-gray-800 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98]"
           >
-            Discuss this project
+            Interested? Let's discuss this project.
+            <ArrowUpRight
+              size={16}
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </a>
         </div>
       </div>
