@@ -74,7 +74,7 @@ const IMAGE_TRANSITION_DURATION = 700;
 
 export default function Hero() {
   const theme = useEventTheme();
-  const { play } = useSound("click");
+  const { play } = useSound("success");
 
   const [testMode, setTestMode] = useState(false);
   const [greetingIndex, setGreetingIndex] = useState(0);
@@ -169,8 +169,6 @@ export default function Hero() {
 
       return (previous - 1 + PROFILE_IMAGES.length) % PROFILE_IMAGES.length;
     });
-
-    void play();
   };
 
   // Track the starting position of a tap or swipe

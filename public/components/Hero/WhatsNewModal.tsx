@@ -30,14 +30,27 @@ const updates = [
   },
   {
     version: "04",
+    title: "Improved Testimonials",
+    description:
+      "A redesigned testimonial experience with a cleaner layout, responsive modal, and smoother navigation.",
+  },
+  {
+    version: "05",
+    title: "Navigation Improvements",
+    description:
+      "Refined active-section tracking and a more consistent navigation experience.",
+  },
+  {
+    version: "06",
     title: "Portfolio Enhancements",
     description:
-      "Improved animations, component structure, and visual consistency.",
+      "Improved animations, component structure, accessibility, and visual consistency.",
   },
 ];
 
 export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
   const { play } = useSound("close");
+
   const handleClose = () => {
     play();
     onClose();
@@ -49,15 +62,17 @@ export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
     const previousOverflow = document.body.style.overflow;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") handleClose();
+      if (event.key === "Escape") {
+        handleClose();
+      }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, onClose]);
 
@@ -65,19 +80,25 @@ export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) handleClose();
+        if (event.target === event.currentTarget) {
+          handleClose();
+        }
       }}
     >
+      {/* Backdrop */}
+      <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
+
+      {/* Modal */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="whats-new-title"
-        className="w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/10 bg-[#111111] text-white shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative flex max-h-[85vh] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111111] text-white shadow-2xl animate-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 pb-5 pt-6 sm:px-7">
+        <div className="flex shrink-0 items-start justify-between px-6 pb-5 pt-6 sm:px-7">
           <div>
             <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-400">
               Portfolio Updates
@@ -99,14 +120,14 @@ export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
             type="button"
             onClick={handleClose}
             aria-label="Close What's New"
-            className="rounded-full p-2 text-gray-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="rounded-full p-2 text-gray-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Changelog */}
-        <div className="max-h-[55vh] overflow-y-auto px-6 sm:px-7">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 sm:px-7">
           <div className="border-t border-white/10">
             {updates.map((update) => (
               <div
@@ -132,7 +153,7 @@ export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-5 sm:px-7">
+        <div className="flex shrink-0 items-center justify-between border-t border-white/[0.08] px-6 py-5 sm:px-7">
           <span className="text-xs text-gray-500">
             Always building. Always improving.
           </span>
@@ -140,12 +161,12 @@ export default function WhatsNewModal({ open, onClose }: WhatsNewModalProps) {
           <button
             type="button"
             onClick={handleClose}
-            className="group inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="group inline-flex items-center gap-2 text-sm font-medium text-white cursor-pointer transition-colors hover:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Got it
             <ArrowUpRight
               size={15}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
           </button>
         </div>
