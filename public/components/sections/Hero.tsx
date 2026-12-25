@@ -74,7 +74,7 @@ const IMAGE_TRANSITION_DURATION = 700;
 
 export default function Hero() {
   const theme = useEventTheme();
-  const { play } = useSound("success");
+  const { play } = useSound("open");
 
   const [testMode, setTestMode] = useState(false);
   const [greetingIndex, setGreetingIndex] = useState(0);
