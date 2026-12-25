@@ -114,7 +114,7 @@ export default function ProjectModal({
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
+            className="rounded-lg p-2 text-gray-500 transition-colors cursor-pointer hover:bg-gray-100 hover:text-black"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

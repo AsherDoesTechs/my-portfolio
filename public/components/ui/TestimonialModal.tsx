@@ -83,7 +83,7 @@ export default function TestimonialModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 cursor-pointer transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             <X size={19} />
           </button>
@@ -133,7 +133,7 @@ export default function TestimonialModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 sm:ml-auto sm:w-auto"
+            className="w-full rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white cursor-pointer transition-colors hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 sm:ml-auto sm:w-auto"
           >
             Done
           </button>

@@ -173,7 +173,7 @@ export default function NavBar() {
         aria-label={isOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={isOpen}
         aria-controls="floating-navigation"
-        className="fixed right-6 top-6 z-[100] flex h-12 w-12 items-center justify-center rounded-xl border border-gray-200 bg-white text-black shadow-lg transition-all duration-300 hover:scale-105 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+        className="fixed right-6 top-6 z-[100] flex h-12 w-12 items-center justify-center cursor-pointer rounded-xl border border-gray-200 bg-white text-black shadow-lg transition-all duration-300 hover:scale-105 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
       >
         {isOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
@@ -232,7 +232,7 @@ export default function NavBar() {
           <button
             type="button"
             onClick={openWhatsNew}
-            className="group flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            className="group flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 cursor-pointer transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             <span>What's New</span>
             <ArrowUpRight

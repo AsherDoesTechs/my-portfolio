@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSound } from "@pipiu/next";
 import {
   X,
   Monitor,
@@ -45,6 +46,8 @@ interface ArchitectureLayer {
   description: string;
   nodes: ArchitectureNode[];
 }
+
+type ArchitectureTab = "architecture" | "database" | "dataflow";
 
 const architectureLayers: ArchitectureLayer[] = [
   {
@@ -299,7 +302,6 @@ const colorStyles: Record<
   string,
   {
     icon: string;
-    border: string;
     background: string;
     badge: string;
     panel: string;
@@ -309,7 +311,6 @@ const colorStyles: Record<
 > = {
   blue: {
     icon: "text-blue-600",
-    border: "border-blue-200",
     background: "bg-blue-50",
     badge: "bg-blue-100 text-blue-700",
     panel: "border-blue-200/80 bg-blue-50/40",
@@ -318,7 +319,6 @@ const colorStyles: Record<
   },
   violet: {
     icon: "text-violet-600",
-    border: "border-violet-200",
     background: "bg-violet-50",
     badge: "bg-violet-100 text-violet-700",
     panel: "border-violet-200/80 bg-violet-50/40",
@@ -327,7 +327,6 @@ const colorStyles: Record<
   },
   emerald: {
     icon: "text-emerald-600",
-    border: "border-emerald-200",
     background: "bg-emerald-50",
     badge: "bg-emerald-100 text-emerald-700",
     panel: "border-emerald-200/80 bg-emerald-50/40",
@@ -336,7 +335,6 @@ const colorStyles: Record<
   },
   orange: {
     icon: "text-orange-600",
-    border: "border-orange-200",
     background: "bg-orange-50",
     badge: "bg-orange-100 text-orange-700",
     panel: "border-orange-200/80 bg-orange-50/40",
@@ -344,6 +342,12 @@ const colorStyles: Record<
     selected: "border-orange-500 bg-orange-50 ring-2 ring-orange-100",
   },
 };
+
+const tabs: { id: ArchitectureTab; label: string; icon: LucideIcon }[] = [
+  { id: "architecture", label: "Architecture", icon: Layers3 },
+  { id: "database", label: "Database", icon: Database },
+  { id: "dataflow", label: "Data Flow", icon: Workflow },
+];
 
 const flowArrow = (
   <div className="flex justify-center py-1.5">
@@ -359,12 +363,46 @@ export default function ArchitectureExplorer({
   onClose,
 }: ArchitectureExplorerProps) {
   const [selectedNode, setSelectedNode] = useState("inside-controller");
-  const [activeTab, setActiveTab] = useState<
-    "architecture" | "database" | "dataflow"
-  >("architecture");
+  const [activeTab, setActiveTab] = useState<ArchitectureTab>("architecture");
+
+  const { play } = useSound("click");
+
+  const playClick = (event?: React.MouseEvent<HTMLElement>) => {
+    if (event) {
+      void play(undefined, event.nativeEvent);
+    } else {
+      void play();
+    }
+  };
+
+  const handleClose = (event?: React.MouseEvent<HTMLElement>) => {
+    playClick(event);
+    onClose();
+  };
+
+  const handleNodeSelect = (
+    nodeId: string,
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    if (selectedNode === nodeId) return;
+
+    playClick(event);
+    setSelectedNode(nodeId);
+  };
+
+  const handleTabChange = (
+    tab: ArchitectureTab,
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    if (activeTab === tab) return;
+
+    playClick(event);
+    setActiveTab(tab);
+  };
 
   const allNodes = architectureLayers.flatMap((layer) => layer.nodes);
   const selected = allNodes.find((node) => node.id === selectedNode);
+
   const selectedLayer = architectureLayers.find((layer) =>
     layer.nodes.some((node) => node.id === selectedNode),
   );
@@ -375,7 +413,10 @@ export default function ArchitectureExplorer({
     const previousOverflow = document.body.style.overflow;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        play();
+        onClose();
+      }
     };
 
     document.body.style.overflow = "hidden";
@@ -385,7 +426,7 @@ export default function ArchitectureExplorer({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onClose, play]);
 
   useEffect(() => {
     if (!open) {
@@ -398,15 +439,20 @@ export default function ArchitectureExplorer({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="architecture-title"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-4 animate-in fade-in duration-200"
+      role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) {
+          handleClose(event);
+        }
       }}
     >
-      <div className="relative flex max-h-[95vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:rounded-3xl">
+      <div
+        className="relative flex max-h-[95vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:rounded-3xl animate-in zoom-in-95 duration-200"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="architecture-title"
+      >
         {/* HEADER */}
         <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-4 py-4 sm:px-7 sm:py-5">
           <div className="min-w-0">
@@ -414,9 +460,11 @@ export default function ArchitectureExplorer({
               <span className="rounded-lg bg-violet-100 p-1.5 text-violet-700">
                 <Workflow size={17} />
               </span>
+
               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-700 sm:text-xs">
                 Interactive Architecture
               </span>
+
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
                 Source-based
               </span>
@@ -436,9 +484,9 @@ export default function ArchitectureExplorer({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close architecture explorer"
-            className="shrink-0 rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:bg-gray-100 hover:text-black"
+            className="shrink-0 rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:bg-gray-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
             <X size={19} />
           </button>
@@ -456,13 +504,9 @@ export default function ArchitectureExplorer({
           ))}
         </div>
 
-        {/* NAVIGATION */}
+        {/* NAVIGATION TABS */}
         <div className="flex gap-1 overflow-x-auto border-b border-gray-200 px-4 sm:px-7">
-          {[
-            { id: "architecture", label: "Architecture", icon: Layers3 },
-            { id: "database", label: "Database", icon: Database },
-            { id: "dataflow", label: "Data Flow", icon: Workflow },
-          ].map((tab) => {
+          {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
 
@@ -470,11 +514,8 @@ export default function ArchitectureExplorer({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() =>
-                  setActiveTab(
-                    tab.id as "architecture" | "database" | "dataflow",
-                  )
-                }
+                onClick={(event) => handleTabChange(tab.id, event)}
+                aria-pressed={isActive}
                 className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-xs font-semibold transition sm:text-sm ${
                   isActive
                     ? "border-violet-600 text-violet-700"
@@ -489,7 +530,8 @@ export default function ArchitectureExplorer({
         </div>
 
         {/* CONTENT */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {/* ARCHITECTURE TAB */}
           {activeTab === "architecture" && (
             <div className="grid min-h-full lg:grid-cols-[1.35fr_0.85fr]">
               {/* ARCHITECTURE DIAGRAM */}
@@ -500,10 +542,12 @@ export default function ArchitectureExplorer({
                       <h3 className="font-bold text-gray-900">
                         System Architecture
                       </h3>
+
                       <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-violet-700">
                         Overview
                       </span>
                     </div>
+
                     <p className="mt-1 text-xs text-gray-500">
                       Select a component to inspect its implementation.
                     </p>
@@ -523,6 +567,7 @@ export default function ArchitectureExplorer({
                   {architectureLayers.map((layer, layerIndex) => {
                     const layerColor = layer.nodes[0]?.color ?? "violet";
                     const styles = colorStyles[layerColor];
+
                     const isLayerSelected = layer.nodes.some(
                       (node) => node.id === selectedNode,
                     );
@@ -536,7 +581,6 @@ export default function ArchitectureExplorer({
                               : "border-gray-200 bg-gray-50/70"
                           }`}
                         >
-                          {/* LAYER ACCENT */}
                           <div
                             className={`absolute bottom-0 left-0 top-0 w-1 ${styles.accent} ${
                               isLayerSelected ? "opacity-100" : "opacity-40"
@@ -551,15 +595,18 @@ export default function ArchitectureExplorer({
                                 >
                                   0{layerIndex + 1}
                                 </span>
+
                                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-800 sm:text-sm">
                                   {layer.title}
                                 </h4>
+
                                 {isLayerSelected && (
                                   <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-violet-700 shadow-sm">
                                     Active Layer
                                   </span>
                                 )}
                               </div>
+
                               <p className="mt-1 pl-8 text-[10px] leading-relaxed text-gray-500 sm:text-[11px]">
                                 {layer.description}
                               </p>
@@ -589,12 +636,14 @@ export default function ArchitectureExplorer({
                                 <button
                                   key={node.id}
                                   type="button"
-                                  onClick={() => setSelectedNode(node.id)}
+                                  onClick={(event) =>
+                                    handleNodeSelect(node.id, event)
+                                  }
                                   aria-pressed={isSelected}
-                                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 ${
+                                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                                     isSelected
                                       ? `${nodeStyles.selected} shadow-md`
-                                      : `border-white bg-white shadow-sm hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md`
+                                      : "border-white bg-white shadow-sm hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md"
                                   }`}
                                 >
                                   {isSelected && (
@@ -607,7 +656,7 @@ export default function ArchitectureExplorer({
                                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
                                       isSelected
                                         ? `${nodeStyles.background} ${nodeStyles.icon}`
-                                        : `bg-gray-50 text-gray-500 group-hover:${nodeStyles.icon}`
+                                        : "bg-gray-50 text-gray-500"
                                     }`}
                                   >
                                     <Icon size={19} />
@@ -617,6 +666,7 @@ export default function ArchitectureExplorer({
                                     <span className="block truncate text-xs font-bold text-gray-900">
                                       {node.title}
                                     </span>
+
                                     <span className="mt-1 block truncate text-[10px] text-gray-500">
                                       {node.subtitle}
                                     </span>
@@ -629,6 +679,7 @@ export default function ArchitectureExplorer({
                                           <Check size={9} />
                                           Selected
                                         </span>
+
                                         <ChevronRight
                                           size={14}
                                           className="text-violet-600"
@@ -651,9 +702,11 @@ export default function ArchitectureExplorer({
                           <div className="flex items-center justify-center py-2">
                             <div className="flex items-center gap-2">
                               <div className="h-px w-6 bg-gray-200 sm:w-12" />
+
                               <div className="flex h-7 w-7 items-center justify-center rounded-full border border-violet-200 bg-violet-50 text-violet-500 shadow-sm">
                                 <ArrowDown size={14} />
                               </div>
+
                               <div className="h-px w-6 bg-gray-200 sm:w-12" />
                             </div>
                           </div>
@@ -668,6 +721,7 @@ export default function ArchitectureExplorer({
                   <span className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
                     Layer Legend
                   </span>
+
                   {[
                     { label: "Interface", color: "bg-blue-500" },
                     { label: "Logic", color: "bg-violet-500" },
@@ -687,6 +741,7 @@ export default function ArchitectureExplorer({
                 <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
                   <div className="flex items-start gap-2">
                     <Info size={15} className="mt-0.5 shrink-0 text-gray-400" />
+
                     <p className="text-xs leading-relaxed text-gray-500">
                       The controllers communicate directly with SQLite through
                       JDBC. No separate service or repository layer was
@@ -696,17 +751,19 @@ export default function ArchitectureExplorer({
                 </div>
               </div>
 
-              {/* SELECTED COMPONENT DETAILS */}
+              {/* COMPONENT DETAILS */}
               <div className="bg-white p-4 sm:p-7">
                 <div className="mb-5 flex items-center justify-between gap-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-600">
                       Component Inspector
                     </span>
+
                     <h3 className="mt-1 text-lg font-bold text-gray-950">
                       Technical Details
                     </h3>
                   </div>
+
                   <span className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wider text-gray-400">
                     Inspector
                   </span>
@@ -733,9 +790,11 @@ export default function ArchitectureExplorer({
                           <span className="text-[9px] font-bold uppercase tracking-wider text-violet-600">
                             Selected Component
                           </span>
+
                           <h4 className="mt-1 break-words text-base font-extrabold text-gray-950 sm:text-lg">
                             {selected.title}
                           </h4>
+
                           <p className="mt-1 text-xs text-gray-500">
                             {selected.subtitle}
                           </p>
@@ -748,26 +807,31 @@ export default function ArchitectureExplorer({
                         >
                           {selectedLayer?.title}
                         </span>
+
                         <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-semibold text-gray-500">
                           {selected.id}
                         </span>
                       </div>
                     </div>
 
+                    {/* OVERVIEW */}
                     <div className="mt-5">
                       <h4 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                         Overview
                       </h4>
+
                       <p className="text-sm leading-relaxed text-gray-600">
                         {selected.description}
                       </p>
                     </div>
 
+                    {/* RESPONSIBILITIES */}
                     <div className="mt-6">
                       <div className="mb-3 flex items-center justify-between">
                         <h4 className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                           Responsibilities
                         </h4>
+
                         <span className="rounded-full bg-gray-100 px-2 py-1 text-[9px] font-bold text-gray-500">
                           {selected.responsibilities.length} ITEMS
                         </span>
@@ -782,22 +846,27 @@ export default function ArchitectureExplorer({
                             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-violet-100 text-[9px] font-bold text-violet-700">
                               {String(index + 1).padStart(2, "0")}
                             </span>
+
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
+                    {/* ARCHITECTURE POSITION */}
                     <div className="mt-7 rounded-xl border border-violet-100 bg-violet-50/60 p-4">
                       <div className="flex items-center gap-2">
                         <Layers3 size={15} className="text-violet-600" />
+
                         <p className="text-[10px] font-bold uppercase tracking-wider text-violet-700">
                           Architecture Position
                         </p>
                       </div>
+
                       <p className="mt-2 text-sm font-bold text-gray-800">
                         {selectedLayer?.title}
                       </p>
+
                       <p className="mt-1 text-xs leading-relaxed text-gray-500">
                         {selectedLayer?.description}
                       </p>
@@ -811,9 +880,11 @@ export default function ArchitectureExplorer({
                 ) : (
                   <div className="flex min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
                     <Layers3 size={28} className="text-gray-300" />
+
                     <p className="mt-3 text-sm font-semibold text-gray-600">
                       No component selected
                     </p>
+
                     <p className="mt-1 text-xs text-gray-400">
                       Select a component from the architecture diagram to
                       inspect its details.
@@ -830,10 +901,12 @@ export default function ArchitectureExplorer({
               <div className="mb-6">
                 <div className="flex items-center gap-2">
                   <Database size={20} className="text-orange-600" />
+
                   <h3 className="text-lg font-bold text-gray-950">
                     SQLite Database
                   </h3>
                 </div>
+
                 <p className="mt-1 text-sm text-gray-500">
                   Actual tables identified in the uploaded inventory.db file.
                 </p>
@@ -852,6 +925,7 @@ export default function ArchitectureExplorer({
                         <span className="rounded-lg bg-orange-50 p-2 text-orange-600">
                           <Icon size={17} />
                         </span>
+
                         <h4 className="font-bold text-gray-900">
                           {table.name}
                         </h4>
@@ -882,6 +956,7 @@ export default function ArchitectureExplorer({
                 })}
               </div>
 
+              {/* RELATIONSHIPS */}
               <div className="mt-8">
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
                   <Workflow size={17} className="text-violet-600" />
@@ -898,11 +973,14 @@ export default function ArchitectureExplorer({
                         <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-700">
                           {relationship.from}
                         </span>
+
                         <ArrowRight size={14} className="text-gray-400" />
+
                         <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700">
                           {relationship.to}
                         </span>
                       </div>
+
                       <p className="text-xs text-gray-500">
                         {relationship.description}
                       </p>
@@ -914,6 +992,7 @@ export default function ArchitectureExplorer({
               <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
                 <div className="flex items-start gap-2">
                   <Info size={16} className="mt-0.5 shrink-0 text-amber-700" />
+
                   <p className="text-xs leading-relaxed text-amber-900">
                     <strong>Schema note:</strong> product.category_id and
                     user.sec_id have matching columns in other tables, but their
@@ -932,6 +1011,7 @@ export default function ArchitectureExplorer({
                 <h3 className="text-lg font-bold text-gray-950">
                   Application Data Flow
                 </h3>
+
                 <p className="mt-1 text-sm text-gray-500">
                   How the main application components interact during common
                   operations.
@@ -943,6 +1023,7 @@ export default function ArchitectureExplorer({
                 <div className="rounded-xl border border-gray-200 p-4 sm:p-5">
                   <div className="mb-5 flex items-center gap-2">
                     <LockKeyhole size={19} className="text-blue-600" />
+
                     <h4 className="font-bold text-gray-900">
                       Authentication Flow
                     </h4>
@@ -981,10 +1062,12 @@ export default function ArchitectureExplorer({
                           <p className="text-xs font-bold text-gray-800">
                             {step.title}
                           </p>
+
                           <p className="mt-1 text-xs leading-relaxed text-gray-500">
                             {step.detail}
                           </p>
                         </div>
+
                         {index < array.length - 1 && flowArrow}
                       </div>
                     ))}
@@ -995,6 +1078,7 @@ export default function ArchitectureExplorer({
                 <div className="rounded-xl border border-gray-200 p-4 sm:p-5">
                   <div className="mb-5 flex items-center gap-2">
                     <Package size={19} className="text-emerald-600" />
+
                     <h4 className="font-bold text-gray-900">
                       Inventory Management Flow
                     </h4>
@@ -1034,10 +1118,12 @@ export default function ArchitectureExplorer({
                           <p className="text-xs font-bold text-gray-800">
                             {step.title}
                           </p>
+
                           <p className="mt-1 text-xs leading-relaxed text-gray-500">
                             {step.detail}
                           </p>
                         </div>
+
                         {index < array.length - 1 && flowArrow}
                       </div>
                     ))}
@@ -1048,6 +1134,7 @@ export default function ArchitectureExplorer({
                 <div className="rounded-xl border border-gray-200 p-4 sm:p-5 lg:col-span-2">
                   <div className="mb-5 flex items-center gap-2">
                     <FileText size={19} className="text-orange-600" />
+
                     <h4 className="font-bold text-gray-900">
                       Inventory Report Generation
                     </h4>
@@ -1082,9 +1169,11 @@ export default function ArchitectureExplorer({
                         <span className="mb-2 flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-[10px] font-bold text-orange-700">
                           {index + 1}
                         </span>
+
                         <p className="text-xs font-bold text-gray-800">
                           {step.title}
                         </p>
+
                         <p className="mt-1 text-xs leading-relaxed text-gray-500">
                           {step.detail}
                         </p>
@@ -1103,6 +1192,7 @@ export default function ArchitectureExplorer({
               <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <div className="flex items-start gap-2">
                   <Info size={16} className="mt-0.5 shrink-0 text-gray-500" />
+
                   <p className="text-xs leading-relaxed text-gray-600">
                     This architecture reflects the inspected implementation. The
                     controllers contain much of the application logic and
@@ -1120,10 +1210,11 @@ export default function ArchitectureExplorer({
           <p className="text-[10px] text-gray-400 sm:text-[11px]">
             JavaFX Desktop Inventory System · Architecture Overview
           </p>
+
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition hover:bg-gray-800"
+            onClick={handleClose}
+            className="rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
           >
             Close Explorer
           </button>

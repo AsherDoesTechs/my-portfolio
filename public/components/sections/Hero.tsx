@@ -299,7 +299,7 @@ export default function Hero() {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
             onKeyDown={handleGalleryKeyDown}
-            className="relative isolate h-64 w-64 touch-pan-y select-none overflow-hidden rounded-[10%] bg-transparent shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-violet-500 sm:h-72 sm:w-72"
+            className="relative isolate h-64 w-64 touch-pan-y select-none overflow-hidden rounded-[10%] bg-transparent shadow-xl cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-violet-500 sm:h-72 sm:w-72"
           >
             {PROFILE_IMAGES.map((image, index) => (
               <div
